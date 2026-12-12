@@ -1,0 +1,15 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M11 7H25L30 14L18 30L6 14L11 7Z" fill="url(#gemini-provider-body)" />
+  <path d="M11 7L14.5 14H6L11 7Z" fill="#B7F3E3" opacity="0.85" />
+  <path d="M25 7L30 14H21.5L25 7Z" fill="#B7F3E3" opacity="0.55" />
+  <path d="M14.5 14H21.5L18 30L14.5 14Z" fill="#EAFFF8" opacity="0.5" />
+  <path d="M6 14H30" stroke="#0B3B5E" stroke-width="1.2" opacity="0.35" />
+  <path d="M11 7L14.5 14L18 30" stroke="#0B3B5E" stroke-width="1.2" opacity="0.25" />
+  <path d="M25 7L21.5 14L18 30" stroke="#0B3B5E" stroke-width="1.2" opacity="0.25" />
+  <defs>
+    <linearGradient id="gemini-provider-body" x1="6" y1="7" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#41E1AC" />
+      <stop offset="1" stop-color="#658EFF" />
+    </linearGradient>
+  </defs>
+</svg>

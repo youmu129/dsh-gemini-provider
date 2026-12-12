@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gemini provider",
+    "description": "Seeds the Google Gemini route (https://generativelanguage.googleapis.com/v1beta) into the Models page with four Gemini 4 family models, ordered by capability tier: gemini-4-carbon, gemini-4-neon, gemini-4-hydrogen and gemini-4-argon (the previous flagship, marked deprecated upstream; all with text and image input, reasoning efforts off / low / medium / high, default high). The seed is authoritative: it is re-applied on every start, so manual edits to this route in Models are overwritten; uninstall the plugin to customize or remove the route. The API key resolves per request from the GEMINI_API_KEY credential (Settings > Credentials or the environment); no key is stored in the plugin."
+  }
+}

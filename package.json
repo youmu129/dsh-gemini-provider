@@ -1,0 +1,38 @@
+{
+  "name": "dsh-gemini-provider",
+  "version": "0.1.0",
+  "description": "DSH 插件：播种 Google Gemini 供应商（https://generativelanguage.googleapis.com/v1beta），提供 gemini-4-carbon、gemini-4-neon、gemini-4-hydrogen、gemini-4-argon 四个 Gemini 4 家族模型（按能力定位排序）。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "lib",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh-plugin"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "node test/run-all.ts"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2"
+  }
+}
