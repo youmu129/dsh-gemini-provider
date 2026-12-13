@@ -73,10 +73,10 @@ interface SeedProfile {
  * text / image）声明为 text+image。三个模型尚未进入安装版 pi-ai 目录，按
  * models.dev 手工声明。
  *
- * 对 models.dev 的有意偏离（2026-12-13 需求）：档位收敛为 low / high / max——
- * off 与 medium 不声明（被 llm-pi-ai 钉为不支持，选择器不提供）；max 映射为
- * Google 的 XHIGH（max: 'xhigh'），pi-ai 的 google 分发把它解析成 XHIGH 后
- * 发送 thinkingConfig.thinkingLevel。
+ * 对 models.dev 的有意偏离（2026-12-13 需求）：档位收敛为 low / high / xhigh——
+ * off 与 medium 不声明（被 llm-pi-ai 钉为不支持，选择器不提供）；xhigh 直接
+ * 声明为 Google 的 XHIGH，pi-ai 的 google 分发以 thinkingConfig.thinkingLevel
+ * 发送。
  */
 const PROFILE: SeedProfile = {
   displayName: 'Google Gemini',
@@ -96,7 +96,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 32768,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
+      reasoningEfforts: { low: 'low', high: 'high', xhigh: 'xhigh' },
     },
     {
       // Gemini 4 Neon（2026-11-18 上线）：快速前沿级编码、知识工作与科学
@@ -106,7 +106,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
+      reasoningEfforts: { low: 'low', high: 'high', xhigh: 'xhigh' },
     },
     {
       // Gemini 4 Hydrogen（2026-11-12 上线）：日常编码与 agentic 工作流；
@@ -116,7 +116,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
+      reasoningEfforts: { low: 'low', high: 'high', xhigh: 'xhigh' },
     },
   ],
 }
