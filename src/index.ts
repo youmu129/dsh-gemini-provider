@@ -73,13 +73,10 @@ interface SeedProfile {
  * text / image）声明为 text+image。三个模型尚未进入安装版 pi-ai 目录，按
  * models.dev 手工声明。
  *
- * 对 models.dev 的有意偏离：
- * - neon / hydrogen 线上列出 xhigh，但安装版 pi-ai 的 google-generative-ai
- *   档位分发（resolveGoogleThinkingLevel）只接受 minimal/low/medium/high，
- *   声明 xhigh 会在请求时抛错；故不声明 xhigh，llm-pi-ai 把它钉为不支持，
- *   xhigh 请求被钳到 high。
- * - off 不声明（2026-12-13 需求移除该档位）：off 被 llm-pi-ai 钉为不支持，
- *   选择器不再提供「关闭思考」。
+ * 对 models.dev 的有意偏离（2026-12-13 需求）：档位收敛为 low / high / max——
+ * off 与 medium 不声明（被 llm-pi-ai 钉为不支持，选择器不提供）；max 映射为
+ * Google 的 XHIGH（max: 'xhigh'），pi-ai 的 google 分发把它解析成 XHIGH 后
+ * 发送 thinkingConfig.thinkingLevel。
  */
 const PROFILE: SeedProfile = {
   displayName: 'Google Gemini',
@@ -91,7 +88,7 @@ const PROFILE: SeedProfile = {
   models: [
     {
       // Gemini 4 Carbon（2026-11-10 上线）：现任旗舰，面向复杂软件工程、
-      // 深度数学/科学与长程自主 agent；档位 low/medium/high。最大输出
+      // 深度数学/科学与长程自主 agent；线上档位 low/medium/high。最大输出
       // 32768 取 models.dev google 条目（OpenRouter 目录对同模型列 65536，
       // 直连端点以 google 条目为准）。
       id: 'gemini-4-carbon',
@@ -99,28 +96,27 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 32768,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
     },
     {
       // Gemini 4 Neon（2026-11-18 上线）：快速前沿级编码、知识工作与科学
-      // 工作流；线上档位 low/medium/high/xhigh，xhigh 不声明（见 PROFILE
-      // 注释：安装版 pi-ai 的 google 分发不支持）。
+      // 工作流；线上档位 low/medium/high/xhigh。
       id: 'gemini-4-neon',
       name: 'Gemini 4 Neon',
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
     },
     {
       // Gemini 4 Hydrogen（2026-11-12 上线）：日常编码与 agentic 工作流；
-      // 线上档位 low/medium/high/xhigh，xhigh 不声明（同 Neon）。
+      // 线上档位 low/medium/high/xhigh（同 Neon）。
       id: 'gemini-4-hydrogen',
       name: 'Gemini 4 Hydrogen',
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', high: 'high', max: 'xhigh' },
     },
   ],
 }

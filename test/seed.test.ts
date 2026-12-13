@@ -51,11 +51,11 @@ test('seed offers exactly the three Gemini 4 family models with the documented s
   ])
   const byId = new Map(profile.models.map((m) => [m.id, m]))
 
-  // 规格据 models.dev google 条目（2026-12-12 核实）。档位 low/medium/high：
-  // off 按 2026-12-13 需求移除；neon/hydrogen 线上另有 xhigh，但安装版 pi-ai
-  // 的 google 分发只接受 minimal/low/medium/high，故不声明（请求被钳到 high）。
-  // google-generative-ai 协议不读取 profile compat 开关，种子不声明 compat。
-  const EFFORTS = { low: 'low', medium: 'medium', high: 'high' }
+  // 规格据 models.dev google 条目（2026-12-12 核实）。档位按 2026-12-13 需求
+  // 收敛为 low / high / max：off 与 medium 不声明；max 映射为 Google 的
+  // XHIGH（max: 'xhigh'）。google-generative-ai 协议不读取 profile compat
+  // 开关，种子不声明 compat。
+  const EFFORTS = { low: 'low', high: 'high', max: 'xhigh' }
   const expected: Record<string, { name: string, contextWindow: number, maxTokens: number }> = {
     'gemini-4-carbon': { name: 'Gemini 4 Carbon', contextWindow: 1048576, maxTokens: 32768 },
     'gemini-4-neon': { name: 'Gemini 4 Neon', contextWindow: 1048576, maxTokens: 65536 },

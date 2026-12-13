@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Gemini 供应商",
-    "description": "向 Models 页播种 Google Gemini 路由（https://generativelanguage.googleapis.com/v1beta），提供三个 Gemini 4 家族模型，按能力定位排序：gemini-4-carbon、gemini-4-neon、gemini-4-hydrogen（均为 text+image 输入，推理档位 low / medium / high，默认 high）。种子权威：每次启动自动重新同步，Models 页对该路由的手工编辑会被覆写；要自定义或移除请卸载本插件。API Key 经 GEMINI_API_KEY 凭证按请求解析（设置 > 凭证或环境变量），插件不存储密钥。"
+    "description": "向 Models 页播种 Google Gemini 路由（https://generativelanguage.googleapis.com/v1beta），提供三个 Gemini 4 家族模型，按能力定位排序：gemini-4-carbon、gemini-4-neon、gemini-4-hydrogen（均为 text+image 输入，推理档位 low / high / max，max 映射 XHIGH，默认 high）。种子权威：每次启动自动重新同步，Models 页对该路由的手工编辑会被覆写；要自定义或移除请卸载本插件。API Key 经 GEMINI_API_KEY 凭证按请求解析（设置 > 凭证或环境变量），插件不存储密钥。"
   }
 }
