@@ -35,12 +35,17 @@ pnpm test    # Node ≥24 原生 type-strip 跑 node:test，单进程聚合入�
 
 ## 安装
 
-本地开发安装：先 `pnpm install && pnpm build`（link 安装不构建被链目录、不安装其依赖），再经 DSH **Plugins > Add plugin** 选择本目录，或 `dsh plugin --profile <name> add <本目录绝对路径>`。安装后重启 profile，Models 页应出现 Google Gemini 供应商且含上表四个模型；已装旧版的 profile 在下次重启时由种子权威自动把路由覆写为当前种子，无需手工同步用户层。
+```powershell
+dsh plugin --profile web add https://github.com/youmu129/dsh-gemini-provider
+```
+
+或本地开发安装：先 `pnpm install && pnpm build`（link 安装不构建被链目录、不安装其依赖），再经 DSH **Plugins > Add plugin** 选择本目录，或 `dsh plugin --profile <name> add <本目录绝对路径>`。安装后重启 profile，Models 页应出现 Google Gemini 供应商且含上表四个模型；已装旧版的 profile 在下次重启时由种子权威自动把路由覆写为当前种子，无需手工同步用户层。
 
 ## 状态
 
 - 初版（2026-12-12）：四模型种子（Gemini 4 Carbon / Neon / Hydrogen / Argon），build + 9 单测全绿；种子经运行版 llm-pi-ai（0.2.3-alpha.3 + pi-ai 1.3.0）Config 严格解析 + assertServiceable / resolveProfiles('strict') 物化校验，桩 fetch 抓包 20 个请求（四模型 × off/low/medium/high/xhigh）符合 Gemini 线上约定（端点 / thinkingConfig 档位 / xhigh 钳到 high / 输出上限 / strict 工具 VALIDATED 模式）。
 - 安装（2026-12-12）：link 安装进 web profile（`plugin_manager install_bundle`，`application: applied`，插件行 active）。HMR 挂载路径的播种写入不落盘（系列插件同款行为），用户层尚未含 `google` 路由；**待重启后端走标准播种**（种子权威自动覆写用户层）+ GUI 目检 Models 页 + `GEMINI_API_KEY` 凭证录入（设置 > 凭证）。
+- 2026-12-13：设立 GitHub 远程 `git@github.com:youmu129/dsh-gemini-provider.git`（public）并推送 `master`。
 
 ## 约定
 
