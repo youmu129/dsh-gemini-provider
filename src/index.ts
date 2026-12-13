@@ -13,7 +13,7 @@
 // 挂载行（disabled: true）。
 //
 // 路由键取 pi-ai 内置目录的 `google`：目录提供端点/协议/兼容检测的
-// 默认值，显式 models 列表把供给目录替换为种子列出的 Gemini 4 家族四模型。
+// 默认值，显式 models 列表把供给目录替换为种子列出的 Gemini 4 家族三模型。
 // baseURL 显式声明为 https://generativelanguage.googleapis.com/v1beta
 // （与安装版目录默认值一致）；协议 google-generative-ai（Gemini 原生
 // generateContent/streamGenerateContent，非 OpenAI 兼容端点）。该协议不读取
@@ -45,8 +45,7 @@ interface SeedModel {
   input: string[]
   /**
    * 推理档位 → 线上值。声明的档位可选；未声明的档位被 llm-pi-ai 钉为
-   * 不支持。`off: null` 表示 off 可选但不指定线上值（pi-ai 读作「支持、
-   * 不发送」，google-generative-ai 对档位控制型模型发送 thinkingBudget 0）。
+   * 不支持。
    */
   reasoningEfforts: Record<string, string | null>
 }
@@ -62,26 +61,25 @@ interface SeedProfile {
 }
 
 /**
- * The google route: the four Gemini 4 family models below, in picker order.
+ * The google route: the three Gemini 4 family models below, in picker order.
  *
- * 排序（2026-12-12）：按厂商官方能力定位由高到低——Carbon（现任旗舰，
+ * 排序（2026-12-13）：按厂商官方能力定位由高到低——Carbon（现任旗舰，
  * 最难的推理与长程 agentic 工作）> Neon（快速前沿级编码与知识工作）>
- * Hydrogen（日常编码与 agentic 工作流）> Argon（上一代旗舰，models.dev
- * 已标 deprecated，由 Carbon 接替；按需求保留在家族清单末位）。
+ * Hydrogen（日常编码与 agentic 工作流）。上一代旗舰 Argon（models.dev 已标
+ * deprecated）按 2026-12-13 需求移除。
  *
  * 规格来源（2026-12-12 核实）：models.dev 的 google 供应商条目给出上下文 /
- * 最大输出 / 输入模态 / 推理档位，并与安装版 pi-ai 目录的 google 同 id 条目
- * 交叉校准（gemini-4-argon 在运行版 1.3.0 与 npm 版 1.5.2 目录均逐字段一致）。
- * 输入模态按 llm-pi-ai profile 词汇（仅 text / image）声明为 text+image。
- * carbon / neon / hydrogen 尚未进入安装版目录，按 models.dev 手工声明。
+ * 最大输出 / 输入模态 / 推理档位。输入模态按 llm-pi-ai profile 词汇（仅
+ * text / image）声明为 text+image。三个模型尚未进入安装版 pi-ai 目录，按
+ * models.dev 手工声明。
  *
- * 两处对 models.dev 的有意偏离：
+ * 对 models.dev 的有意偏离：
  * - neon / hydrogen 线上列出 xhigh，但安装版 pi-ai 的 google-generative-ai
  *   档位分发（resolveGoogleThinkingLevel）只接受 minimal/low/medium/high，
  *   声明 xhigh 会在请求时抛错；故不声明 xhigh，llm-pi-ai 把它钉为不支持，
  *   xhigh 请求被钳到 high。
- * - off 沿用目录 argon 条目的无值声明（off: null）：off 可选、不发送
- *   档位值，与目录对 Gemini 4 家族的校准一致。
+ * - off 不声明（2026-12-13 需求移除该档位）：off 被 llm-pi-ai 钉为不支持，
+ *   选择器不再提供「关闭思考」。
  */
 const PROFILE: SeedProfile = {
   displayName: 'Google Gemini',
@@ -101,7 +99,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 32768,
       input: ['text', 'image'],
-      reasoningEfforts: { off: null, low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
     },
     {
       // Gemini 4 Neon（2026-11-18 上线）：快速前沿级编码、知识工作与科学
@@ -112,7 +110,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { off: null, low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
     },
     {
       // Gemini 4 Hydrogen（2026-11-12 上线）：日常编码与 agentic 工作流；
@@ -122,18 +120,7 @@ const PROFILE: SeedProfile = {
       contextWindow: 1048576,
       maxTokens: 65536,
       input: ['text', 'image'],
-      reasoningEfforts: { off: null, low: 'low', medium: 'medium', high: 'high' },
-    },
-    {
-      // Gemini 4 Argon（2026-10-13 上线，models.dev 标 deprecated）：上一代
-      // 旗舰，由 Carbon 接替；规格与安装版 pi-ai 目录（1.3.0 / 1.5.2）同 id
-      // 条目逐字段一致（1M 上下文 / 32768 最大输出 / low/medium/high / off 无值）。
-      id: 'gemini-4-argon',
-      name: 'Gemini 4 Argon',
-      contextWindow: 1048576,
-      maxTokens: 32768,
-      input: ['text', 'image'],
-      reasoningEfforts: { off: null, low: 'low', medium: 'medium', high: 'high' },
+      reasoningEfforts: { low: 'low', medium: 'medium', high: 'high' },
     },
   ],
 }

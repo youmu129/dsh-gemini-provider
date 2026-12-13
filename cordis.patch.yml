@@ -7,8 +7,8 @@
 # 键覆写用户层（profile cordis.patch.yml）——与 Web Models 页「自定义
 # 模型 API」同一条写入路径，只覆写 google 这一个路由。
 #
-# 种子权威：google 路由提供种子列出的四个 Gemini 4 家族模型，按能力定位
-# 排序（Carbon / Neon / Hydrogen / Argon）；模型跟进改种子 + 重启即自动同步。
+# 种子权威：google 路由提供种子列出的三个 Gemini 4 家族模型，按能力定位
+# 排序（Carbon / Neon / Hydrogen）；模型跟进改种子 + 重启即自动同步。
 #
 # 凭证不落此文件：路由经 apiKeyEnv 引用 GEMINI_API_KEY，由 harness
 # 凭证机制按请求解析。

@@ -1,7 +1,7 @@
 // 播种器静态与 apply 级校验：
 // 1. 种子 profile 满足 llm-pi-ai 路由的硬性要求（api、baseURL、非空
 //    models —— 缺失会提交到 Host 才被拒）；
-// 2. 规格基准守卫：种子恰为四个 Gemini 4 家族模型，关键字段与 models.dev
+// 2. 规格基准守卫：种子恰为三个 Gemini 4 家族模型，关键字段与 models.dev
 //    google 条目 / 安装版 pi-ai 目录同 id 条目一致（模型跟进改种子时须同步本基准）；
 // 3. patch 不目标 `llm-pi-ai` 行（多 bundle 覆盖问题的回归守卫）；
 // 4. shouldSeed 判定：路由缺失或与种子不深度一致（任意层来源）即覆写，
@@ -32,7 +32,7 @@ test('seed profile satisfies the route requirements', () => {
   }
 })
 
-test('seed offers exactly the four Gemini 4 family models with the documented specs', () => {
+test('seed offers exactly the three Gemini 4 family models with the documented specs', () => {
   const profile = seedProfile()
   assert.equal(ROUTE, 'google')
   assert.equal(profile.displayName, 'Google Gemini')
@@ -42,27 +42,24 @@ test('seed offers exactly the four Gemini 4 family models with the documented sp
   // 路由级默认推理等级：全部种子模型均支持 high
   assert.equal(profile.reasoning, 'high')
 
-  // 恰为这四个模型；顺序即选择器顺序：按厂商官方能力定位由高到低
-  // （现任旗舰 Carbon → 快速前沿 Neon → 日常 Hydrogen → 已退役上代旗舰 Argon）
+  // 恰为这三个模型；顺序即选择器顺序：按厂商官方能力定位由高到低
+  // （现任旗舰 Carbon → 快速前沿 Neon → 日常 Hydrogen；上代旗舰 Argon 已移除）
   assert.deepEqual(profile.models.map((m) => m.id), [
     'gemini-4-carbon',
     'gemini-4-neon',
     'gemini-4-hydrogen',
-    'gemini-4-argon',
   ])
   const byId = new Map(profile.models.map((m) => [m.id, m]))
 
-  // 规格据 models.dev google 条目（2026-12-12 核实）；argon 与安装版 pi-ai
-  // 目录（1.3.0 / 1.5.2）同 id 条目逐字段一致。档位 off/low/medium/high：off 无值
-  // （沿用目录 argon 声明）；neon/hydrogen 线上另有 xhigh，但安装版 pi-ai
+  // 规格据 models.dev google 条目（2026-12-12 核实）。档位 low/medium/high：
+  // off 按 2026-12-13 需求移除；neon/hydrogen 线上另有 xhigh，但安装版 pi-ai
   // 的 google 分发只接受 minimal/low/medium/high，故不声明（请求被钳到 high）。
   // google-generative-ai 协议不读取 profile compat 开关，种子不声明 compat。
-  const EFFORTS = { off: null, low: 'low', medium: 'medium', high: 'high' }
+  const EFFORTS = { low: 'low', medium: 'medium', high: 'high' }
   const expected: Record<string, { name: string, contextWindow: number, maxTokens: number }> = {
     'gemini-4-carbon': { name: 'Gemini 4 Carbon', contextWindow: 1048576, maxTokens: 32768 },
     'gemini-4-neon': { name: 'Gemini 4 Neon', contextWindow: 1048576, maxTokens: 65536 },
     'gemini-4-hydrogen': { name: 'Gemini 4 Hydrogen', contextWindow: 1048576, maxTokens: 65536 },
-    'gemini-4-argon': { name: 'Gemini 4 Argon', contextWindow: 1048576, maxTokens: 32768 },
   }
   assert.deepEqual([...byId.keys()].sort(), Object.keys(expected).sort(), '模型集合应与基准一致')
   for (const [id, spec] of Object.entries(expected)) {
@@ -94,13 +91,13 @@ test('shouldSeed overwrites when the route is missing or does not match the seed
   assert.equal(shouldSeed({ 'kimi-coding-plan': {} }), true)
   // 与种子深度一致（无论来自哪个层）才跳过
   assert.equal(shouldSeed({ google: seedProfile() }), false)
-  // 存在但不匹配：空对象 / 多余模型（目录全量）/ 滞后快照（仅 argon 单模型）/
-  // 仅顺序不同 / 用户编辑 → 覆写为种子
+  // 存在但不匹配：空对象 / 多余模型（目录全量）/ 滞后快照（含 argon 与 off 的
+  // 旧四模型种子）/ 仅顺序不同 / 用户编辑 → 覆写为种子
   assert.equal(shouldSeed({ google: {} }), true)
   const extra = seedProfile()
   extra.models.push({ ...extra.models[0], id: 'gemini-3.8-flash' })
   assert.equal(shouldSeed({ google: extra }), true)
-  assert.equal(shouldSeed({ google: legacyArgonOnlySeed() }), true)
+  assert.equal(shouldSeed({ google: legacyFourModelSeed() }), true)
   const reordered = seedProfile()
   reordered.models.reverse()
   assert.equal(shouldSeed({ google: reordered }), true)
@@ -110,10 +107,10 @@ test('shouldSeed overwrites when the route is missing or does not match the seed
 })
 
 test('seed overwrites a mismatched route through the settings service', async () => {
-  // apply 级守卫：生效路由与种子不一致（如用户层仍是旧版单模型快照）时经
+  // apply 级守卫：生效路由与种子不一致（如用户层仍是旧版四模型快照）时经
   // settings.update 按 provider 键覆写为种子；一致时不产生写入。
   const updates: Array<[string, unknown]> = []
-  const stale = legacyArgonOnlySeed()
+  const stale = legacyFourModelSeed()
   const makeSettings = (mismatch: boolean) => ({
     describe: () => [
       { ns: 'llm-pi-ai', value: { providers: { google: mismatch ? stale : seedProfile() } } },
@@ -165,11 +162,21 @@ test('seed skips quietly when settings or the pi-ai row is absent', async () => 
 })
 
 /**
- * 假想的滞后快照：仅 gemini-4-argon 单模型（目录旧供给），模拟已播种到
- * 用户层的旧种子（重启后应被当前四模型种子覆写）。
+ * 旧版种子快照：仍含 gemini-4-argon 与 off 档位的四模型种子，模拟已播种到
+ * 用户层的旧配置（重启后应被当前三模型种子覆写）。
  */
-function legacyArgonOnlySeed() {
+function legacyFourModelSeed() {
   const legacy = seedProfile()
-  legacy.models = legacy.models.filter((m) => m.id === 'gemini-4-argon')
+  legacy.models.push({
+    id: 'gemini-4-argon',
+    name: 'Gemini 4 Argon',
+    contextWindow: 1048576,
+    maxTokens: 32768,
+    input: ['text', 'image'],
+    reasoningEfforts: { off: null, low: 'low', medium: 'medium', high: 'high' },
+  })
+  for (const model of legacy.models) {
+    model.reasoningEfforts = { off: null, ...model.reasoningEfforts }
+  }
   return legacy
 }
